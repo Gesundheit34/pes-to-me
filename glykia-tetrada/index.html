@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<title>Γλυκιά τετράδα</title>
+<meta name="claude:search" content="Ελληνικό παιχνίδι τέσσερα στη σειρά (four in a row, connect-four style) με κουραμπιέδες εναντίον μελομακάρονων. Παίζεις με τον υπολογιστή σε τρία επίπεδα ή με φίλο στην ίδια συσκευή, ρίχνοντας γλυκά στις στήλες. Κόκκινο γιορτινό φόντο, πετρόλ ταμπλό, σκορ, αναίρεση και βοήθεια.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Commissioner:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#a51d2d;--deep:#7c1120;--tin:#11616a;--tin2:#0b464d;--hole:#062b30;--honey:#ffc247;--ink:#fff8ee}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.45 Commissioner,system-ui,sans-serif;overflow-x:clip;
+background:radial-gradient(circle,#ffffff38 2px,transparent 2.6px) 0 0/74px 82px,radial-gradient(circle,#ffffff24 1.4px,transparent 2px) 31px 45px/58px 66px,linear-gradient(#b92436,var(--deep)) var(--bg)}
+main{width:min(100%,520px);margin:auto;padding:16px 16px 28px}
+h1{font:700 clamp(32px,9vw,44px)/1.05 Comfortaa,Commissioner,sans-serif;text-align:center;margin:0 0 12px}
+button{font:600 16px/1.2 Commissioner,system-ui,sans-serif;color:inherit;border:0;min-height:44px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--honey);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<radialGradient id="g1" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".65" stop-color="#f7ecdc"/><stop offset="1" stop-color="#d9c2a4"/></radialGradient>
+<radialGradient id="g2" cx=".38" cy=".28" r=".85"><stop offset="0" stop-color="#e79a3c"/><stop offset=".6" stop-color="#b9641c"/><stop offset="1" stop-color="#7d3a0e"/></radialGradient>
+</defs>
+<symbol id="p1" viewBox="0 0 100 100">
+<path d="M50 5c12-2 20 5 29 11s15 17 15 31-2 26-13 36-20 12-33 12-26-4-34-14S4 60 6 46s8-23 17-31S39 6 50 5z" fill="url(#g1)"/>
+<g fill="#cdb393"><circle cx="24" cy="36" r="2"/><circle cx="73" cy="27" r="2.2"/><circle cx="80" cy="66" r="2"/><circle cx="34" cy="80" r="2"/><circle cx="58" cy="85" r="1.6"/></g>
+<path d="M50 15v9M45 17l5 5 5-5" stroke="#6b3b1f" stroke-width="4" stroke-linecap="round" fill="none"/>
+<circle cx="35" cy="48" r="5.5" fill="#3a1d12"/><circle cx="65" cy="48" r="5.5" fill="#3a1d12"/><circle cx="37" cy="46" r="1.8" fill="#fff"/><circle cx="67" cy="46" r="1.8" fill="#fff"/>
+<ellipse cx="25" cy="59" rx="6" ry="4" fill="#f3a5a0"/><ellipse cx="75" cy="59" rx="6" ry="4" fill="#f3a5a0"/>
+<path d="M41 60q9 10 18 0" stroke="#3a1d12" stroke-width="4" stroke-linecap="round" fill="none"/>
+</symbol>
+<symbol id="p2" viewBox="0 0 100 100">
+<ellipse cx="50" cy="51" rx="46" ry="43" fill="url(#g2)"/>
+<path d="M14 36C24 14 48 8 66 14c14 4 22 14 24 26-7 5-12-3-19 0s-9 8-17 3-13 1-20 3-12-6-20-10z" fill="#ffc247" opacity=".85"/>
+<g fill="#6f3a16"><path d="M30 24l9-6 5 8-8 5zM51 17l10 2-3 9-9-3zM68 26l9 2 1 8-9-1zM45 33l8-2 2 7-8 1z"/></g>
+<circle cx="35" cy="55" r="5.5" fill="#2b1006"/><circle cx="65" cy="55" r="5.5" fill="#2b1006"/><circle cx="37" cy="53" r="1.8" fill="#fff"/><circle cx="67" cy="53" r="1.8" fill="#fff"/>
+<path d="M28 46l11 3M72 46l-11 3" stroke="#2b1006" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M40 69q11 8 20-2" stroke="#2b1006" stroke-width="4" stroke-linecap="round" fill="none"/>
+</symbol>
+</svg>
+<main>
+<h1>Γλυκιά τετράδα</h1>
+
+<style>
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--deep);border-radius:14px;padding:4px;margin-bottom:8px}
+.seg button{background:none;border-radius:10px;padding:4px}
+.seg button[aria-pressed=true]{background:var(--ink);color:#7c1120}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin:12px 0 4px}
+.pl{display:flex;align-items:center;gap:10px;opacity:.6;transition:opacity .2s}
+.pl.on{opacity:1}
+.pl:last-child{flex-direction:row-reverse;text-align:right}
+.pl svg{width:clamp(54px,16vw,72px);aspect-ratio:1;flex:none;filter:drop-shadow(0 4px 0 #5a0b17)}
+.pl.on svg{animation:bob 1s ease-in-out infinite alternate}
+.pl span{font-size:14px;line-height:1.15;overflow-wrap:break-word}
+#score{font:700 32px/1 Comfortaa,sans-serif;white-space:nowrap;padding:0 6px}
+#say{text-align:center;font-weight:700;font-size:19px;min-height:28px;margin:6px 0 10px}
+@keyframes bob{to{transform:translateY(-5px) rotate(-3deg)}}
+</style>
+<div class="seg" role="group" aria-label="Αντίπαλος">
+<button id="m-cpu" data-mode="cpu">Με υπολογιστή</button><button id="m-two" data-mode="two">Με φίλο εδώ</button>
+</div>
+<div class="seg" id="levels" role="group" aria-label="Δυσκολία">
+<button id="l-0" data-level="0">Εύκολο</button><button id="l-1" data-level="1">Μέτριο</button><button id="l-2" data-level="2">Δύσκολο</button>
+</div>
+<div class="vs">
+<div class="pl" id="pl1"><svg aria-hidden="true"><use href="#p1"/></svg><span id="n1">Εσύ</span></div>
+<div id="score" aria-label="Σκορ">0 – 0</div>
+<div class="pl" id="pl2"><svg aria-hidden="true"><use href="#p2"/></svg><span id="n2">Υπολογιστής</span></div>
+</div>
+<p id="say" role="status">Διάλεξε στήλη</p>
+
+<style>
+.tin{position:relative;background:var(--tin2);border-radius:22px;padding:10px;box-shadow:0 0 0 3px #2b8b94 inset,0 10px 0 #06343a,0 18px 0 #4d0812}
+.board{position:relative;aspect-ratio:7/6;background:var(--hole);overflow:hidden;border-radius:12px}
+.front{position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(circle closest-side,transparent 86%,#063a40 87%,#063a40 91%,#2b8b94 93%,var(--tin) 97%) 0 0/calc(100%/7) calc(100%/6)}
+.pc{position:absolute;width:calc(100%/7);height:calc(100%/6);padding:.9%;z-index:1}
+.pc svg{width:100%;height:100%;display:block}
+.pc.drop{animation:drop var(--t) cubic-bezier(.5,0,.9,.6)}
+@keyframes drop{from{transform:translateY(var(--from))}}
+.ring{position:absolute;z-index:3;width:calc(100%/7);height:calc(100%/6);padding:.5%;pointer-events:none}
+.ring i{display:block;height:100%;border:5px solid var(--honey);border-radius:50%;animation:pulse .6s ease-in-out infinite alternate}
+@keyframes pulse{to{transform:scale(.88)}}
+.cols{position:absolute;inset:0;z-index:4;display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.cols button{background:none;height:100%;border-radius:10px;padding:0}
+.cols button:disabled{opacity:1}
+.cols button.tip{background:#ffc24755;box-shadow:inset 0 0 0 4px var(--honey)}
+@media(hover:hover){.cols button:hover:enabled{background:#ffffff22}}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:36px}
+.acts button{background:var(--deep);border-radius:14px;padding:8px}
+.acts #new{grid-column:1/-1;background:var(--honey);color:#4d1604;font-weight:700;font-size:18px;min-height:52px}
+.how{text-align:center;margin:16px 0 0}
+#wipe{display:block;margin:4px auto 0;background:none;text-decoration:underline;padding:8px 12px}
+</style>
+<div class="tin"><div class="board" id="board"><div id="pcs"></div><div class="front"></div><div id="rings"></div><div class="cols" id="cols"></div></div></div>
+<div class="acts"><button id="new">Νέα παρτίδα</button><button id="undo">Αναίρεση</button><button id="hint">Βοήθεια</button></div>
+<p class="how">Πάτα μια στήλη για να ρίξεις το γλυκό σου. Κερδίζει όποιος βάλει πρώτος τέσσερα στη σειρά: οριζόντια, κάθετα ή διαγώνια.</p>
+<button id="wipe">Μηδένισε το σκορ</button>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),ORDER=[3,2,4,1,5,0,6],LINES=[],AT=Array.from({length:42},()=>[]);
+for(let r=0;r<6;r++)for(let c=0;c<7;c++)for(const [dr,dc] of [[0,1],[1,0],[1,1],[1,-1]]){
+  const R=r+3*dr,C=c+3*dc;if(R>5||C>6||C<0)continue;
+  const l=[0,1,2,3].map(k=>(r+k*dr)*7+c+k*dc);l.forEach(i=>AT[i].push(l));LINES.push(l);
+}
+const winLines=(b,i)=>AT[i].filter(l=>l.every(x=>b[x]===b[i]));
+const wins=(b,i,p)=>{for(const l of AT[i])if(b[l[0]]===p&&b[l[1]]===p&&b[l[2]]===p&&b[l[3]]===p)return true;return false};
+const slot=(b,c)=>{for(let r=5;r>=0;r--)if(!b[r*7+c])return r*7+c;return -1};
+function rate(b,p){
+  let s=0;
+  for(const l of LINES){let a=0,o=0;for(const i of l)if(b[i])b[i]===p?a++:o++;
+    if(a&&!o)s+=a===3?12:a===2?3:1;else if(o&&!a)s-=o===3?12:o===2?3:1}
+  return s;
+}
+function search(b,p,d,al,be){
+  let any=false;
+  for(const c of ORDER){
+    const i=slot(b,c);if(i<0)continue;any=true;
+    b[i]=p;
+    const v=wins(b,i,p)?10000+d:d<=1?rate(b,p):-search(b,3-p,d-1,-be,-al);
+    b[i]=0;
+    if(v>al)al=v;if(al>=be)break;
+  }
+  return any?al:0;
+}
+function best(b,p,depth){
+  let top=-1e9,pick=[];
+  for(const c of ORDER){
+    const i=slot(b,c);if(i<0)continue;
+    b[i]=p;
+    const v=wins(b,i,p)?10000+depth:-search(b,3-p,depth-1,-1e9,1-top);
+    b[i]=0;
+    if(v>top){top=v;pick=[c]}else if(v===top)pick.push(c);
+  }
+  return pick[Math.floor(Math.random()*pick.length)];
+}
+function cpuMove(b,level){
+  if(level===0&&Math.random()<.35){const o=ORDER.filter(c=>slot(b,c)>=0);return o[Math.floor(Math.random()*o.length)]}
+  return best(b,2,[2,4,7][level]);
+}
+
+const KEY='glykia-tetrada';
+let S={mode:'cpu',level:1,start:1,moves:[],score:{cpu:[0,0],two:[0,0]}},B,over,line,token=0;
+const turn=()=>S.moves.length%2?3-S.start:S.start;
+const mine=()=>!over&&(S.mode==='two'||turn()===1);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+function load(d){
+  if(!d||!Array.isArray(d.moves)||!d.score)return;
+  const ok=a=>Array.isArray(a)&&a.length===2?a.map(x=>+x||0):[0,0];
+  S={mode:d.mode==='two'?'two':'cpu',level:[0,1,2].includes(d.level)?d.level:1,start:d.start===2?2:1,
+     moves:d.moves.filter(c=>Number.isInteger(c)&&c>=0&&c<7),score:{cpu:ok(d.score.cpu),two:ok(d.score.two)}};
+}
+const pos=i=>`left:${i%7*100/7}%;top:${Math.floor(i/7)*100/6}%`;
+function piece(i,p,drop){
+  const r=Math.floor(i/7);
+  $('pcs').insertAdjacentHTML('beforeend',`<div class="pc${drop?' drop':''}" style="${pos(i)};--from:${-(r+1)*100}%;--t:${.16+.07*r}s"><svg aria-hidden="true"><use href="#p${p}"/></svg></div>`);
+}
+function put(c,drop){
+  const i=slot(B,c);if(i<0||over)return false;
+  const p=turn();B[i]=p;S.moves.push(c);piece(i,p,drop);
+  const w=winLines(B,i);
+  if(w.length){over=p;line=[...new Set(w.flat())]}else if(S.moves.length===42)over=3;
+  return true;
+}
+function redraw(){
+  B=Array(42).fill(0);over=0;line=[];$('pcs').innerHTML='';
+  const m=S.moves;S.moves=[];m.forEach(c=>put(c,false));
+}
+function paint(){
+  const two=S.mode==='two',t=turn(),sc=S.score[S.mode];
+  for(const b of document.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',b.dataset.mode===S.mode);
+  for(const b of document.querySelectorAll('[data-level]'))b.setAttribute('aria-pressed',+b.dataset.level===S.level);
+  $('levels').hidden=two;
+  $('n1').textContent=two?'Κουραμπιές':'Εσύ';$('n2').textContent=two?'Μελο\u00adμακάρονο':'Υπολο\u00adγιστής';
+  $('score').textContent=sc[0]+' – '+sc[1];
+  $('pl1').classList.toggle('on',over?over!==2:t===1);$('pl2').classList.toggle('on',over?over!==1:t===2);
+  $('say').textContent=over===3?'Ισοπαλία! Γέμισε το κουτί.':over?(two?(over===1?'Νίκησε ο κουραμπιές!':'Νίκησε το μελομακάρονο!'):(over===1?'Νίκησες! Μπράβο!':'Κέρδισε ο υπολογιστής. Ρεβάνς;'))
+    :two?(t===1?'Παίζει ο κουραμπιές':'Παίζει το μελομακάρονο'):t===1?'Η σειρά σου':'Ο υπολογιστής σκέφτεται…';
+  $('rings').innerHTML=line.map(i=>`<div class="ring" style="${pos(i)}"><i></i></div>`).join('');
+  [...$('cols').children].forEach((b,c)=>{b.disabled=!mine()||slot(B,c)<0;b.classList.remove('tip')});
+  $('undo').disabled=!!over||!mine()||(two?!S.moves.length:S.moves.length<2);
+  $('hint').disabled=!mine();
+}
+function next(){
+  paint();save();
+  if(over||mine())return;
+  const k=++token;
+  setTimeout(()=>{if(k===token)play(cpuMove(B.slice(),S.level))},650);
+}
+function play(c){
+  if(!put(c,true))return;
+  if(over===1||over===2)S.score[S.mode][over-1]++;
+  next();
+}
+function fresh(start){token++;S.start=start;S.moves=[];redraw();next()}
+
+$('cols').innerHTML=Array.from({length:7},(_,c)=>`<button id="c${c}" aria-label="Στήλη ${c+1}"></button>`).join('');
+$('cols').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&mine())play(+b.id[1])});
+addEventListener('keydown',e=>{if(e.key>='1'&&e.key<='7'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&mine())play(e.key-1)});
+$('new').onclick=()=>fresh(S.moves.length?3-S.start:S.start);
+$('undo').onclick=()=>{token++;S.moves.splice(S.mode==='two'?-1:-2);redraw();next()};
+$('hint').onclick=()=>{const c=best(B.slice(),turn(),6);paint();$('c'+c).classList.add('tip');$('say').textContent='Δοκίμασε τη στήλη '+(c+1)};
+$('wipe').onclick=()=>{S.score[S.mode]=[0,0];paint();save()};
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{if(b.dataset.mode!==S.mode){S.mode=b.dataset.mode;fresh(1)}});
+document.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{S.level=+b.dataset.level;paint();save()});
+
+const hot=window.claude?.hot;
+function start(d){
+  if(d&&d.moves)load(d);else try{load(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+  redraw();next();
+}
+hot?.snapshot?.(()=>S);
+if(hot?.ready)hot.ready(start);else start(hot?.data);
+}
+</script>
+</body>
+</html>

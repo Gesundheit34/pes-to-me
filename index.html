@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<title>Πες το με…</title>
+<meta name="claude:search" content="Ελληνικό παιχνίδι παρέας με λέξεις: το κινητό δίνει μια λέξη και ένα φωνήεν (α, ε, ι, ο, ου) και ο παίκτης την περιγράφει μιλώντας μόνο με αυτό το φωνήεν, όσο οι άλλοι μαντεύουν. Έχει ομάδες, χρονόμετρο, σκορ και κατηγορίες. Χρωματιστές οθόνες με μια φατσούλα που δείχνει το στόμα κάθε φωνήεντος. Party word game, στο στυλ του taboo.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@800;900&family=Sofia+Sans:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light;--c:#ff6b52;--ink:#1d1522;--paper:#fff}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--c);color:var(--ink);font:17px/1.45 "Sofia Sans",system-ui,sans-serif;transition:background .25s;overflow-x:clip}
+section{width:min(100%,540px);min-height:100vh;min-height:100dvh;margin:auto;padding:18px 16px 24px;display:flex;flex-direction:column;gap:14px}
+h1,h2,.big{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:900;line-height:1;margin:0}
+h1{font-size:clamp(46px,15vw,68px)}h2{font-size:34px}p{margin:0}
+button,input{font:700 17px/1.2 "Sofia Sans",system-ui,sans-serif;color:inherit;min-height:48px;border:0;border-radius:14px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{cursor:pointer;background:#ffffff70;padding:10px 14px}
+.go{background:var(--ink);color:#fff;font-size:21px;min-height:60px;width:100%}
+.card{background:var(--paper);border-radius:22px;padding:16px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.end{margin-top:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:grid;grid-template-columns:1fr 42%;align-items:center;gap:8px}
+.face{width:100%;display:block}
+.vows{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.vows button{font:900 26px/1 "Sofia Sans Condensed",sans-serif;padding:0}
+[aria-pressed=true]{background:var(--ink)!important;color:#fff}
+#say{width:100%;background:#f1eef2;padding:0 14px;font-size:17px;font-weight:600;margin-top:6px}
+#said{font-size:27px;line-height:1.1;margin-top:12px;overflow-wrap:break-word;min-height:30px}
+.set b{display:block;margin:14px 0 6px}.set b:first-child{margin-top:0}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.row button,.card button{background:#f1eef2}
+.row>button{flex:1 1 auto}
+#names{display:grid;gap:8px}
+#names div{display:grid;grid-template-columns:1fr auto;gap:8px}#names button{width:48px}#names div:has([hidden]){grid-template-columns:1fr}
+#names input{background:#f1eef2;padding:0 14px;width:100%}
+</style>
+<section id="home">
+<div class="top"><div><h1>Πες το με…</h1><p style="margin-top:10px">Περιέγραψε τη λέξη με ένα μόνο φωνήεν, πριν τελειώσει ο χρόνος.</p></div><div data-face></div></div>
+<div class="vows" id="vows" role="group" aria-label="Δοκίμασε ένα φωνήεν"></div>
+<div class="card"><label for="say">Γράψε κάτι να δεις πώς ακούγεται</label>
+<input id="say" maxlength="80" autocomplete="off" value="τρώγεται το καλοκαίρι"><p class="big" id="said" aria-live="polite"></p></div>
+<div class="card set">
+<b>Ομάδες</b><div id="names"></div><button id="add" style="margin-top:8px;width:100%">Πρόσθεσε ομάδα</button>
+<b>Πώς μιλάμε</b><div class="row" data-set="rule"><button data-v="swap">Αλλάζω τα φωνήεντα</button><button data-v="only">Μόνο λέξεις με αυτό</button></div>
+<p id="ruletxt" style="margin-top:8px"></p>
+<b>Χρόνος</b><div class="row" data-set="time"><button data-v="45">45″</button><button data-v="60">60″</button><button data-v="90">90″</button></div>
+<b>Νίκη στους</b><div class="row" data-set="goal"><button data-v="10">10</button><button data-v="20">20</button><button data-v="30">30</button></div>
+<b>Λέξεις</b><div class="row" id="cats"></div>
+</div>
+<button class="go" id="begin">Παίζουμε!</button>
+</section>
+
+<section id="pass" hidden>
+<div data-score></div>
+<div style="width:min(70%,34vh);margin:auto" data-face></div>
+<div style="text-align:center"><p>Δώσε το κινητό στην ομάδα</p><h1 id="who" style="overflow-wrap:break-word"></h1></div>
+<div class="card" id="passrule"></div>
+<button class="go" id="ready">Έτοιμοι, πάμε!</button>
+<button id="quit">Αρχική</button>
+</section>
+
+<style>
+.bar{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center}
+#clock{font-size:46px;min-width:58px;font-variant-numeric:tabular-nums}
+.track{height:14px;border-radius:9px;background:#ffffff70;overflow:hidden}.track i{display:block;height:100%;background:var(--ink)}
+.mouth{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:8px;width:min(100%,58vh);margin:auto}
+.mouth .big{font-size:clamp(100px,36vw,190px);text-align:center;line-height:.9}
+#word{font-size:clamp(36px,12vw,58px);text-align:center;padding:26px 12px;hyphens:manual;overflow-wrap:break-word}
+.three{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.three #ok{grid-column:1/-1;min-height:74px;font-size:25px}
+.low #clock{animation:beat .5s infinite alternate}@keyframes beat{to{transform:scale(1.15)}}
+</style>
+<section id="play" hidden>
+<div class="bar"><span class="big" id="clock"></span><div class="track"><i id="fill"></i></div><button id="pause">Παύση</button></div>
+<div class="mouth"><div data-face></div><div><p style="text-align:center;font-weight:700">Πες το με</p><div class="big" id="letter"></div></div></div>
+<div class="card big" id="word" aria-live="polite"></div>
+<div class="three"><button class="go" id="ok">Το βρήκαν! +1</button><button id="skip">Πάσο</button><button id="foul">Λάθος φωνήεν −1</button></div>
+</section>
+
+<style>
+#list{display:grid;gap:6px;padding:10px}
+#list button{display:grid;grid-template-columns:44px 1fr auto;gap:8px;text-align:left;align-items:center;width:100%}
+#list .big{font-size:24px}
+.sc{display:grid;gap:8px}
+.sc div{position:relative;display:flex;justify-content:space-between;gap:10px;background:#ffffff60;border-radius:12px;padding:9px 14px;font-weight:700;overflow:hidden}
+.sc i{position:absolute;inset:0 auto 0 0;background:#fff}
+.sc span{position:relative;overflow-wrap:anywhere}
+</style>
+<section id="sum" hidden>
+<div><h1 id="sumh"></h1><p id="sump" style="margin-top:8px"></p></div>
+<div class="card" id="list"></div>
+<div data-score></div>
+<button class="go end" id="next">Επόμενη ομάδα</button>
+</section>
+
+<section id="win" hidden>
+<div style="width:min(80%,44vh);margin:auto" data-face></div>
+<div style="text-align:center"><p>Νίκησε η ομάδα</p><h1 id="winner" style="overflow-wrap:break-word"></h1></div>
+<div data-score></div>
+<button class="go" id="again">Ξανά με τις ίδιες ομάδες</button><button id="quit2">Αρχική</button>
+</section>
+
+<script>
+{
+const $=i=>document.getElementById(i),$$=s=>[...document.querySelectorAll(s)];
+const V=[['Α','α','ά','#ff6b52'],['Ε','ε','έ','#ffcb3d'],['Ι','ι','ί','#4cc3ee'],['Ο','ο','ό','#ff9cc2'],['ΟΥ','ου','ού','#f7934c']];
+const WORDS={
+'Φαγητά':'καρπούζι,σουβλάκι,παγωτό,μακαρόνια,φέτα,πίτσα,μουσακάς,ελιά,λεμόνι,μπανάνα,σοκολάτα,αυγό,ψωμί,μέλι,καφές,κρεμμύδι,πατάτα,τυρόπιτα,φασολάδα,γιαούρτι,κεράσι,ντομάτα,σκόρδο,σταφύλι,τζατζίκι,φράουλα,ομελέτα,καλαμπόκι,κουλούρι,αλάτι',
+'Ζώα':'γάτα,σκύλος,ελέφαντας,καμηλοπάρδαλη,κότα,πρόβατο,λιοντάρι,χελώνα,δελφίνι,μέλισσα,κουνούπι,μαϊμού,πιγκουίνος,φίδι,αρκούδα,γάιδαρος,χταπόδι,πεταλούδα,κουκουβάγια,λαγός,αλεπού,καρχαρίας,κροκόδειλος,σαλιγκάρι,παπαγάλος,μυρμήγκι,βάτραχος,καμήλα,άλογο,αράχνη',
+'Πράγματα':'ομπρέλα,τηλέφωνο,ψυγείο,καθρέφτης,οδοντόβουρτσα,ποδήλατο,κρεβάτι,γυαλιά,ρολόι,κλειδί,βαλίτσα,κιθάρα,μαξιλάρι,σκούπα,τηλεκοντρόλ,πλυντήριο,ψαλίδι,καρέκλα,μπάλα,αεροπλάνο,κουτάλι,παπούτσι,βιβλίο,φανάρι,σαπούνι,κουρτίνα,ανεμιστήρας,φακός,χαλί,σκάλα',
+'Μέρη':'παραλία,σχολείο,νοσοκομείο,αεροδρόμιο,περίπτερο,Ακρόπολη,φούρνος,γήπεδο,εκκλησία,βουνό,νησί,σινεμά,φαρμακείο,λιμάνι,ταβέρνα,σούπερ μάρκετ,μουσείο,φάρος,κουζίνα,έρημος,τράπεζα,μπαλκόνι,ασανσέρ,σπηλιά,ζωολογικός κήπος,διάστημα,πισίνα,γυμναστήριο,Θεσσαλονίκη,Κρήτη',
+'Άνθρωποι':'γιαγιά,δάσκαλος,γιατρός,πυροσβέστης,μάγειρας,κλέφτης,ψαράς,βασιλιάς,αστροναύτης,κομμωτής,γείτονας,πειρατής,μάγισσα,οδοντίατρος,ποδοσφαιριστής,ταξιτζής,μωρό,νύφη,σερβιτόρος,ζωγράφος,αστυνομικός,πεθερά,χορευτής,ηθοποιός,διαιτητής,κουμπάρος,τουρίστας,υδραυλικός,δίδυμοι,μάγος',
+'Δύσκολα':'όνειρο,έρωτας,βαρεμάρα,ζήλια,ροχαλητό,καύσωνας,γενέθλια,κουτσομπολιό,πονοκέφαλος,σεισμός,γκρίνια,τύχη,ψέμα,ελευθερία,διακοπές,απεργία,δίαιτα,ουράνιο τόξο,κίνηση,μυστικό,φάντασμα,γαργαλητό,ξενύχτι,φιλότιμο,λόξιγκας,χασμουρητό,προξενιό,ηχώ,βαρύτητα,μοναξιά',
+'Χριστούγεννα':'Άγιος Βασίλης,μελομακάρονο,κουραμπιές,βασιλόπιτα,έλατο,κάλαντα,χιονάνθρωπος,τάρανδος,δώρο,φάτνη,καλικάντζαρος,καμπάνα,φλουρί,γαλοπούλα,έλκηθρο,τρίγωνο,λαμπάκια,τζάκι,κάστανο,αστέρι,πυροτεχνήματα,ρεβεγιόν,κορδέλα,χιονόμπαλα'};
+const CATS=Object.keys(WORDS);for(const k of CATS)WORDS[k]=WORDS[k].split(',');
+const MOUTH=[
+ '<ellipse cx="100" cy="138" rx="34" ry="38" fill="#4a0f1d"/><path d="M72 158q28-20 56 0a34 38 0 0 1-56 0z" fill="#ff5a6e"/><path d="M76 112q24-18 48 0l-3 7H79z" fill="#fff"/>',
+ '<path d="M50 118q50-14 100 0c2 34-22 48-50 48s-52-14-50-48z" fill="#4a0f1d"/><path d="M56 118q44-11 88 0l-3 13q-41-9-82 0z" fill="#fff"/><path d="M72 154q28-18 56 0-28 18-56 0z" fill="#ff5a6e"/>',
+ '<path d="M42 116q58 20 116 0 0 38-58 38t-58-38z" fill="#fff" stroke="#4a0f1d" stroke-width="7" stroke-linejoin="round"/><path d="M48 135q52 12 104 0M80 125v26M100 127v27M120 125v26" stroke="#4a0f1d" stroke-width="3" fill="none"/>',
+ '<circle cx="100" cy="138" r="29" fill="#4a0f1d" stroke="#e8485e" stroke-width="9"/><path d="M80 153q20-14 40 0a28 28 0 0 1-40 0z" fill="#ff5a6e"/>',
+ '<ellipse cx="100" cy="138" rx="19" ry="17" fill="#e8485e"/><ellipse cx="100" cy="138" rx="7" ry="8" fill="#4a0f1d"/><path d="M83 125l6 5M117 125l-6 5M81 142h6M119 142h-6" stroke="#a82238" stroke-width="3" stroke-linecap="round"/>'];
+const face=v=>`<svg class="face" viewBox="0 0 200 200" aria-hidden="true"><ellipse cx="100" cy="189" rx="66" ry="8" fill="#1d152230"/><path d="M100 10c56 0 88 34 88 88s-34 88-88 88-88-34-88-88 32-88 88-88z" fill="#fff"/><path d="M176 56c26 70-20 130-84 130 60 6 96-34 96-88 0-16-4-30-12-42z" fill="#e6dfe9"/><g fill="#1d1522"><ellipse cx="66" cy="74" rx="12" ry="16"/><ellipse cx="134" cy="74" rx="12" ry="16"/></g><circle cx="70" cy="68" r="5" fill="#fff"/><circle cx="138" cy="68" r="5" fill="#fff"/><path d="${v===2?'M50 48l28 2M150 48l-28 2':v===4?'M50 50l28-8M150 50l-28-8':'M48 48q16-14 32-4M152 48q-16-14-32-4'}" stroke="#1d1522" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="36" cy="106" r="12" fill="#ffb3b8"/><circle cx="164" cy="106" r="12" fill="#ffb3b8"/>${MOUTH[v]}</svg>`;
+function swap(t,v){
+  const pick=s=>/[άέήίόύώΐΰ]/.test(s)?V[v][2]:V[v][1];
+  return t.normalize('NFC').toLowerCase().replace(/([αεη])([υύ])(.?)|ου|ού|αι|αί|ει|εί|οι|οί|υι|υί|[αάεέηήιίϊΐοόυύϋΰωώ]/g,(m,a,y,n)=>
+    a?pick(y)+(!n||/[θκξπσςτφχψ\s]/.test(n)?'φ':'β')+(/[αάεέηήιίϊΐοόυύϋΰωώ]/.test(n)?pick(n):n):pick(m));
+}
+
+const KEY='pes-to-me';
+let S={names:['Κόκκινοι','Μπλε'],rule:'swap',time:60,goal:20,cats:CATS.filter(c=>c!=='Δύσκολα'),used:[],
+ at:'home',pts:[0,0],turn:0,v:0,word:'',log:[],left:60};
+let end=0,tick=0,paused=false,last=0,ac;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const name=i=>(S.names[i]||'').trim()||'Ομάδα '+(i+1);
+const rule=()=>S.rule==='swap'?'Κάθε φωνήεν που λες γίνεται αυτό που δείχνει η οθόνη: με Α, το «ζεστό φαγητό» γίνεται «ζαστά φαγατά».':'Λες μόνο λέξεις που έχουν αποκλειστικά αυτό το φωνήεν: με Α, «μαλακά», «άσπρα», «καλά».';
+function beep(f,d){try{ac??=new AudioContext();ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.18,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function vowel(v){S.v=v;document.body.style.setProperty('--c',V[v][3]);$$('[data-face]').forEach(e=>e.innerHTML=face(v));$('letter').textContent=V[v][0];
+  [...$('vows').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===v));hear()}
+const hear=()=>$('said').textContent=swap($('say').value,S.v);
+function names(){
+  $('names').innerHTML=S.names.map((_,i)=>`<div><input id="t${i}" maxlength="18" autocomplete="off" aria-label="Όνομα ομάδας ${i+1}"><button data-del="${i}" aria-label="Αφαίρεσε την ομάδα ${i+1}">×</button></div>`).join('');
+  S.names.forEach((n,i)=>$('t'+i).value=n);
+  $$('[data-del]').forEach(b=>b.disabled=S.names.length<3);
+  $$('[data-del]').forEach(b=>b.hidden=S.names.length<3);
+  $('add').hidden=S.names.length>5;
+}
+function sets(){
+  $$('[data-set]').forEach(r=>[...r.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===String(S[r.dataset.set]))));
+  $('cats').innerHTML=CATS.map((c,i)=>`<button id="k${i}" aria-pressed="${S.cats.includes(c)}">${c}</button>`).join('');
+  $('ruletxt').textContent=rule();$('passrule').textContent=rule()+' Απαγορεύεται η ίδια η λέξη και οι συγγενικές της.';
+}
+function board(){
+  $$('[data-score]').forEach(e=>{e.className='sc';e.innerHTML=S.names.map((_,i)=>`<div><i style="width:${Math.max(0,Math.min(100,S.pts[i]/S.goal*100))}%"></i><span></span><span>${S.pts[i]} / ${S.goal}</span></div>`).join('');
+    [...e.children].forEach((d,i)=>d.children[1].textContent=name(i))});
+}
+function show(at){
+  S.at=at;for(const s of $$('section'))s.hidden=s.id!==at;
+  board();$('who').textContent=name(S.turn);
+  if(at==='sum')summary();
+  if(at==='win')$('winner').textContent=name(S.pts.indexOf(Math.max(...S.pts)));
+  scrollTo(0,0);save();
+}
+function deal(){
+  let pool=S.cats.flatMap(c=>WORDS[c]),free=pool.filter(w=>!S.used.includes(w));
+  if(!free.length){S.used=S.used.filter(w=>!pool.includes(w));free=pool.filter(w=>w!==S.word)}
+  S.word=free[Math.floor(Math.random()*free.length)];S.used.push(S.word);
+  vowel((S.v+1+Math.floor(Math.random()*4))%5);$('word').textContent=S.word;save();
+}
+function clock(){
+  const s=Math.ceil(S.left);$('clock').textContent=s;$('fill').style.width=S.left/S.time*100+'%';$('play').classList.toggle('low',s<=10&&!paused);
+  return s;
+}
+function run(){
+  clearInterval(tick);end=Date.now()+S.left*1000;last=0;
+  tick=setInterval(()=>{S.left=Math.max(0,(end-Date.now())/1000);const s=clock();
+    if(s!==last&&s<=5&&s>0)beep(660,.12);last=s;
+    if(S.left<=0){clearInterval(tick);beep(220,.9);S.log.push([S.word,S.v,0]);show('sum')}},100);
+}
+function hold(p){
+  paused=p;$('pause').textContent=p?'Συνέχεια':'Παύση';$('word').textContent=p?'Παύση':S.word;
+  for(const i of['ok','skip','foul'])$(i).disabled=p;
+  if(p){clearInterval(tick);clock();save()}else run();
+}
+function mark(n){if(S.at!=='play'||paused)return;S.log.push([S.word,S.v,n]);beep(n>0?880:n<0?180:440,.15);deal()}
+const total=()=>S.log.reduce((a,l)=>a+l[2],0);
+function summary(){
+  const t=total(),one=Math.abs(t)===1;
+  $('sumh').textContent=(t>0?'+':t<0?'−':'')+Math.abs(t)+(one?' πόντος':' πόντοι');
+  $('sump').textContent=name(S.turn)+'. Αν κάτι μετρήθηκε λάθος, πάτησέ το για να αλλάξει.';
+  $('list').innerHTML=S.log.map((l,i)=>`<button data-l="${i}"><span class="big">${V[l[1]][0]}</span><span>${l[0]}</span><span>${l[2]>0?'Σωστό +1':l[2]<0?'Λάθος −1':'Πάσο 0'}</span></button>`).join('');
+}
+function closeTurn(){
+  S.pts[S.turn]+=total();S.log=[];S.turn=(S.turn+1)%S.names.length;
+  const m=Math.max(...S.pts);
+  show(S.turn===0&&m>=S.goal&&S.pts.filter(p=>p===m).length===1?'win':'pass');
+}
+function begin(){S.pts=S.names.map(()=>0);S.turn=0;S.log=[];show('pass')}
+
+$('vows').innerHTML=V.map((v,i)=>`<button id="v${i}">${v[0]}</button>`).join('');
+$('vows').onclick=e=>{const b=e.target.closest('button');if(b)vowel(+b.id[1])};
+$('say').oninput=hear;
+$('names').oninput=e=>{S.names[+e.target.id[1]]=e.target.value;save()};
+$('names').onclick=e=>{const d=e.target.dataset.del;if(d){S.names.splice(+d,1);names();save()}};
+$('add').onclick=()=>{S.names.push('Ομάδα '+(S.names.length+1));names();save()};
+$$('[data-set]').forEach(r=>r.onclick=e=>{const v=e.target.dataset.v;if(v){S[r.dataset.set]=r.dataset.set==='rule'?v:+v;sets();save()}});
+$('cats').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=CATS[+b.id[1]];
+  if(!S.cats.includes(c))S.cats.push(c);else if(S.cats.length>1)S.cats=S.cats.filter(x=>x!==c);sets();save()};
+$('begin').onclick=$('again').onclick=begin;
+$('quit').onclick=$('quit2').onclick=()=>show('home');
+$('ready').onclick=()=>{S.left=S.time;S.log=[];deal();show('play');hold(false);beep(520,.15)};
+$('pause').onclick=()=>hold(!paused);
+$('ok').onclick=()=>mark(1);$('skip').onclick=()=>mark(0);$('foul').onclick=()=>mark(-1);
+$('list').onclick=e=>{const b=e.target.closest('button');if(b){const l=S.log[+b.dataset.l];l[2]=l[2]===1?0:l[2]===0?-1:1;summary();save()}};
+$('next').onclick=closeTurn;
+
+function start(d){
+  if(!d?.names)try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){d=null}
+  if(d&&Array.isArray(d.names)&&d.names.length>1&&Array.isArray(d.pts)&&Array.isArray(d.log)&&Array.isArray(d.used)){
+    S={...S,...d};S.cats=(d.cats||[]).filter(c=>WORDS[c]);if(!S.cats.length)S.cats=[...CATS];
+    if(!V[S.v])S.v=0;if(!$(S.at))S.at='home';
+  }
+  vowel(S.v);names();sets();show(S.at);if(S.at==='play')hold(true);
+}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>S);
+if(hot?.ready)hot.ready(start);else start(hot?.data);
+}
+</script>
+</body>
+</html>
